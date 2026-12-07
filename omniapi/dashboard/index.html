@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniAPI</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --ink: #1d2433; --muted: #6b7385; --line: #e4e7ec;
+    --navy: #2d3f56; --accent: #3b6fd8; --ok: #1e8449; --ok-bg: #e3f4ea; --err: #c0392b; --err-bg: #fbe5e2;
+    --warn: #b9770e; --warn-bg: #fdf1dc; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--navy); color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  header .sub { color: #b8c4d6; font-size: 13px; }
+  header .spacer { flex: 1; }
+  nav { display: flex; gap: 4px; padding: 0 32px; background: var(--navy); }
+  nav button { background: none; border: 0; color: #b8c4d6; padding: 10px 16px; font-size: 14px; cursor: pointer;
+               border-bottom: 3px solid transparent; font-family: inherit; }
+  nav button.active { color: #fff; border-bottom-color: #f5c542; }
+  main { max-width: 1180px; margin: 24px auto; padding: 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .card p.desc { color: var(--muted); font-size: 13px; margin: 6px 0 14px; line-height: 1.45; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 99px; font-weight: 600; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.err { background: var(--err-bg); color: var(--err); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.off { background: #eef0f3; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .meta { font-size: 12px; color: var(--muted); margin: 10px 0; line-height: 1.6; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  button.btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 14px; font-size: 13px;
+               cursor: pointer; font-family: inherit; color: var(--ink); }
+  button.btn:hover { background: #f2f4f7; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #2f5ec0; }
+  button.danger { color: var(--err); }
+  button:disabled { opacity: .55; cursor: wait; }
+  .toggle { position: relative; width: 40px; height: 22px; flex: none; }
+  .toggle input { display: none; }
+  .toggle span { position: absolute; inset: 0; background: #cfd5de; border-radius: 99px; cursor: pointer; transition: .2s; }
+  .toggle span::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .toggle input:checked + span { background: var(--ok); }
+  .toggle input:checked + span::after { left: 21px; }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
+  label { display: block; font-size: 12px; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], input[type=number], textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+               font-size: 13px; font-family: inherit; }
+  textarea { min-height: 60px; resize: vertical; font-family: Consolas, monospace; font-size: 12px; }
+  .help { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  ol.steps { font-size: 12.5px; color: var(--ink); padding-left: 18px; line-height: 1.6; margin: 8px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  code, .mono { font-family: Consolas, monospace; font-size: 12px; background: #f1f3f6; padding: 2px 6px; border-radius: 5px; word-break: break-all; }
+  .copybox { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+  .copybox code { flex: 1; padding: 8px 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { background: #f7f8fa; font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; }
+  td:first-child, th:first-child { text-align: left; }
+  .tablewrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); max-height: 70vh; }
+  .src { font-size: 10px; color: var(--muted); display: block; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 10px;
+           font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.18); opacity: 0; transform: translateY(10px); transition: .25s; max-width: 420px; }
+  .toast.show { opacity: 1; transform: none; }
+  .section-title { font-size: 15px; margin: 28px 0 10px; }
+  .prio li { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
+  .hidden { display: none; }
+  .banner { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OmniAPI</h1>
+    <div class="sub">Tes données réunies dans une seule API</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="sub" id="urls"></div>
+</header>
+<nav>
+  <button data-tab="connexions" class="active">Connexions</button>
+  <button data-tab="donnees">Données</button>
+  <button data-tab="journal">Journal</button>
+  <button data-tab="api">Accès API</button>
+</nav>
+
+<main>
+  <!-- CONNEXIONS -->
+  <section id="tab-connexions">
+    <div id="loadErrors"></div>
+    <div class="grid" id="plugins"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn" onclick="reloadPlugins()">↻ Recharger les plugins</button>
+      <span class="help">Après avoir ajouté un dossier dans <code>plugins/</code>.</span>
+    </div>
+  </section>
+
+  <!-- DONNÉES -->
+  <section id="tab-donnees" class="hidden">
+    <div class="row" style="margin-bottom:12px">
+      <strong>Derniers jours</strong>
+      <select id="dataDays" onchange="loadData()" style="padding:6px;border-radius:8px;border:1px solid var(--line)">
+        <option value="7">7 jours</option><option value="14" selected>14 jours</option><option value="31">31 jours</option><option value="90">90 jours</option>
+      </select>
+      <span class="help">Quand plusieurs sources donnent la même mesure, OmniAPI garde celle de la source la plus prioritaire (onglet Accès API).</span>
+    </div>
+    <div class="tablewrap"><table id="dataTable"></table></div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="tab-journal" class="hidden">
+    <div class="tablewrap"><table id="runsTable"></table></div>
+  </section>
+
+  <!-- API -->
+  <section id="tab-api" class="hidden">
+    <div class="card">
+      <h3>🔑 Clés d'accès</h3>
+      <p class="desc">Chaque service qui vient lire tes données (Google Sheets, application, script…) utilise une clé. Supprime une clé pour couper l'accès du service qui l'utilise.</p>
+      <div id="keys"></div>
+      <div class="row" style="margin-top:12px">
+        <input type="text" id="newKeyName" placeholder="Nom du service (ex. Google Sheets)" style="max-width:280px">
+        <button class="btn primary" onclick="addKey()">Créer une clé</button>
+      </div>
+    </div>
+
+    <h3 class="section-title">Adresses à utiliser</h3>
+    <div class="card" id="endpoints"></div>
+
+    <h3 class="section-title">Ordre de priorité des sources</h3>
+    <div class="card">
+      <p class="desc">Si deux sources donnent la même mesure le même jour (par ex. le poids par Withings et par Health Connect), c'est la première de la liste qui gagne.</p>
+      <ul class="prio" id="prio" style="list-style:none;padding:0;margin:0"></ul>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+let OV = null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 4500);
+}
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return r.json();
+}
+function fmtDate(s) {
+  if (!s) return "jamais";
+  const d = new Date(s);
+  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + b.dataset.tab));
+  if (b.dataset.tab === "donnees") loadData();
+  if (b.dataset.tab === "journal") loadRuns();
+  if (b.dataset.tab === "api") loadApi();
+});
+
+async function loadOverview() {
+  OV = await api("/admin/overview");
+  $("#urls").innerHTML = `Sur ce PC : <b>${OV.local_url}</b> &nbsp;·&nbsp; Sur le Wi-Fi : <b>${OV.lan_url}</b>`;
+  const errs = Object.entries(OV.load_errors);
+  $("#loadErrors").innerHTML = errs.map(([n, e]) => `<div class="banner">Le plugin <b>${esc(n)}</b> n'a pas pu être chargé :<pre style="white-space:pre-wrap;font-size:11px">${esc(e)}</pre></div>`).join("");
+  $("#plugins").innerHTML = OV.plugins.map(pluginCard).join("");
+}
+
+function statusPill(p) {
+  if (!p.enabled) return `<span class="pill off">● Désactivé</span>`;
+  if (!p.status.connected) return `<span class="pill warn">● À configurer</span>`;
+  if (p.last_status === "erreur") return `<span class="pill err">● Erreur</span>`;
+  if (!p.status.connected) return `<span class="pill warn">● À configurer</span>`;
+  return `<span class="pill ok">● Actif</span>`;
+}
+
+function pluginCard(p) {
+  const fields = p.fields.map(f => `
+      <label>${esc(f.label)}</label>
+      ${f.kind === "textarea"
+        ? `<textarea data-field="${f.key}" placeholder="${esc(f.placeholder)}">${esc(p.config[f.key])}</textarea>`
+        : `<input type="text" data-field="${f.key}" value="${esc(p.config[f.key])}" placeholder="${esc(f.placeholder)}">`}
+      ${f.help ? `<div class="help">${esc(f.help)}</div>` : ""}`).join("");
+
+  let pushBox = "";
+  if (p.mode === "push") {
+    const key = (window._firstKey || "VOTRE_CLE");
+    const url = `${OV.lan_url}${p.ingest_path}?key=${key}`;
+    pushBox = `<label>Adresse d'envoi à coller dans l'appli du téléphone</label>
+      <div class="copybox"><code id="ing-${p.id}">${esc(url)}</code><button class="btn" onclick="copy('ing-${p.id}')">Copier</button></div>
+      <div class="help">Méthode POST, format JSON. Le téléphone doit être sur le même Wi-Fi que ce PC.</div>`;
+  }
+
+  const actions = [];
+  if (p.uses_oauth) actions.push(p.status.connected
+      ? `<button class="btn danger" onclick="disconnect('${p.id}')">Déconnecter</button>`
+      : `<button class="btn primary" onclick="location.href='/oauth/${p.id}/start'">Connecter mon compte</button>`);
+  if (p.mode === "pull") actions.push(`<button class="btn" id="run-${p.id}" onclick="runNow('${p.id}')">⟳ Récupérer maintenant</button>`);
+
+  const metrics = p.metrics.map(m => m.label).filter((v, i, a) => a.indexOf(v) === i).join(", ");
+  return `
+  <div class="card" id="card-${p.id}">
+    <div class="row" style="justify-content:space-between">
+      <h3><span>${p.icon}</span> ${esc(p.name)}</h3>
+      <label class="toggle" title="Activer / désactiver"><input type="checkbox" ${p.enabled ? "checked" : ""} onchange="toggle('${p.id}', this.checked)"><span></span></label>
+    </div>
+    <p class="desc">${esc(p.description)}</p>
+    <div class="row">${statusPill(p)} <span class="help">${esc(p.status.detail)}</span></div>
+    <div class="meta">
+      ${p.mode === "pull" ? `Récupération : <b>toutes les ${p.interval_minutes} min</b> · ` : `Mode : <b>reçoit les données du téléphone</b> · `}
+      Dernière activité : <b>${fmtDate(p.last_run)}</b><br>
+      ${p.last_message ? `<span style="color:${p.last_status === "erreur" ? "var(--err)" : "var(--muted)"}">${esc(p.last_message)}</span><br>` : ""}
+      Valeurs en base : <b>${p.records}</b>${p.last_day ? ` · jusqu'au <b>${p.last_day.split("-").reverse().slice(0,2).join("/")}</b>` : ""}<br>
+      Mesures : ${esc(metrics)}
+    </div>
+    <div class="row">${actions.join("")}</div>
+    ${pushBox}
+    <details ${(!p.status.connected && p.enabled) ? "open" : ""}>
+      <summary>Configuration et mode d'emploi</summary>
+      ${p.setup_steps.length ? `<ol class="steps">${p.setup_steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+      ${p.help_url ? `<div class="help"><a href="${p.help_url}" target="_blank">${esc(p.help_url)}</a></div>` : ""}
+      ${fields}
+      ${p.mode === "pull" ? `<div class="two">
+        <div><label>Fréquence (minutes)</label><input type="number" min="5" data-opt="interval_minutes" value="${p.interval_minutes}"></div>
+        <div><label>Jours à rattraper</label><input type="number" min="1" max="90" data-opt="lookback_days" value="${p.lookback_days}"></div>
+      </div>` : ""}
+      <div class="row" style="margin-top:14px"><button class="btn primary" onclick="saveConfig('${p.id}')">Enregistrer</button></div>
+    </details>
+  </div>`;
+}
+
+async function saveConfig(id) {
+  const card = $("#card-" + id), config = {}, body = { config };
+  card.querySelectorAll("[data-field]").forEach(el => config[el.dataset.field] = el.value);
+  card.querySelectorAll("[data-opt]").forEach(el => body[el.dataset.opt] = el.value);
+  await api(`/admin/plugins/${id}/config`, { method: "POST", body: JSON.stringify(body) });
+  toast("Configuration enregistrée");
+  loadOverview();
+}
+async function toggle(id, on) {
+  await api(`/admin/plugins/${id}/config`, { method: "POST", body: JSON.stringify({ enabled: on }) });
+  toast(on ? "Plugin activé" : "Plugin désactivé");
+  loadOverview();
+}
+async function runNow(id) {
+  const b = $("#run-" + id); b.disabled = true; b.textContent = "Récupération…";
+  try {
+    const r = await api(`/admin/plugins/${id}/run`, { method: "POST", body: "{}" });
+    toast(r.message);
+  } catch (e) { toast("Erreur : " + e.message); }
+  loadOverview();
+}
+async function disconnect(id) {
+  if (!confirm("Déconnecter ce compte ? Les données déjà récupérées sont conservées.")) return;
+  await api(`/admin/plugins/${id}/disconnect`, { method: "POST" });
+  loadOverview();
+}
+async function reloadPlugins() {
+  await api("/admin/reload", { method: "POST" });
+  toast("Plugins rechargés"); loadOverview();
+}
+function copy(id) {
+  navigator.clipboard.writeText($("#" + id).textContent).then(() => toast("Copié"));
+}
+
+async function loadData() {
+  const days = $("#dataDays").value;
+  const rows = await api(`/admin/data?days=${days}`);
+  const used = Object.keys(OV.metrics).filter(m => rows.some(r => r[m] !== undefined));
+  if (!used.length) { $("#dataTable").innerHTML = `<tr><td style="text-align:left;padding:24px;color:var(--muted)">Aucune donnée pour l'instant. Connecte une source dans l'onglet Connexions.</td></tr>`; return; }
+  const head = `<tr><th>Date</th>${used.map(m => `<th>${esc(OV.metrics[m].label)} (${esc(OV.metrics[m].unit)})</th>`).join("")}</tr>`;
+  const body = rows.slice().reverse().map(r => `<tr><td>${new Date(r.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" })}</td>${
+    used.map(m => r[m] === undefined ? `<td style="color:#c3c8d1">–</td>` :
+      `<td>${Number(r[m]).toLocaleString("fr-FR")}<span class="src">${esc(r._sources[m])}</span></td>`).join("")}</tr>`).join("");
+  $("#dataTable").innerHTML = head + body;
+}
+
+async function loadRuns() {
+  const rows = await api("/admin/runs");
+  $("#runsTable").innerHTML = `<tr><th>Quand</th><th style="text-align:left">Source</th><th style="text-align:left">Statut</th><th style="text-align:left">Détail</th><th>Valeurs</th></tr>` +
+    (rows.length ? rows.map(r => `<tr><td>${fmtDate(r.started_at)}</td><td style="text-align:left">${esc(r.plugin)}</td>
+      <td style="text-align:left"><span class="pill ${r.status === "ok" ? "ok" : r.status === "erreur" ? "err" : "off"}">${esc(r.status)}</span></td>
+      <td style="text-align:left;white-space:normal">${esc(r.message)}</td><td>${r.records}</td></tr>`).join("")
+      : `<tr><td colspan="5" style="text-align:left;padding:24px;color:var(--muted)">Rien pour l'instant.</td></tr>`);
+}
+
+async function loadApi() {
+  const keys = await api("/admin/keys");
+  window._firstKey = keys[0]?.key;
+  $("#keys").innerHTML = keys.length ? `<table>${keys.map(k => `<tr>
+      <td style="text-align:left"><b>${esc(k.name)}</b><br><span class="help">créée le ${fmtDate(k.created_at)} · dernière utilisation : ${fmtDate(k.last_used)}</span></td>
+      <td style="text-align:left"><code id="key-${k.id}">${esc(k.key)}</code></td>
+      <td><button class="btn" onclick="copy('key-${k.id}')">Copier</button> <button class="btn danger" onclick="delKey(${k.id})">Supprimer</button></td></tr>`).join("")}</table>`
+    : `<p class="help">Aucune clé : aucun service ne peut lire tes données.</p>`;
+
+  const k = keys[0]?.key || "VOTRE_CLE";
+  const ex = (path) => `<div class="copybox"><code id="ex-${btoa(path).replace(/=/g,"")}">${esc(path)}</code><button class="btn" onclick="copy('ex-${btoa(path).replace(/=/g,"")}')">Copier</button></div>`;
+  $("#endpoints").innerHTML = `
+    <p class="desc"><b>Depuis ce PC</b> utilise <code>${OV.local_url}</code>, <b>depuis le téléphone ou un autre appareil du Wi-Fi</b> utilise <code>${OV.lan_url}</code>.
+    Pour un service sur Internet (Google Sheets, Zapier…), il faut rendre OmniAPI accessible depuis l'extérieur : voir le guide, partie « Accès depuis Internet ».</p>
+    <label>Données par jour, toutes sources fusionnées (JSON)</label>${ex(`${OV.local_url}/api/v1/days?start=2026-12-01&end=2026-12-07&key=${k}`)}
+    <label>Seulement certaines mesures</label>${ex(`${OV.local_url}/api/v1/days?metrics=weight_kg,calories_kcal,protein_g&key=${k}`)}
+    <label>Dernière valeur connue de chaque mesure</label>${ex(`${OV.local_url}/api/v1/latest?key=${k}`)}
+    <label>Export CSV (Excel : ajoute &amp;sep=;)</label>${ex(`${OV.local_url}/api/v1/export.csv?start=2026-11-01&key=${k}`)}
+    <label>Documentation interactive de l'API</label>${ex(`${OV.local_url}/docs`)}
+    <p class="help">La clé peut aussi être envoyée dans l'en-tête <code>X-API-Key</code> au lieu de l'adresse.</p>
+    <p class="help">Mesures disponibles : ${Object.entries(OV.metrics).map(([k, v]) => `<code>${k}</code>`).join(" ")}</p>`;
+
+  $("#prio").innerHTML = OV.priority.map((pid, i) => {
+    const p = OV.plugins.find(x => x.id === pid);
+    return `<li><b style="width:20px">${i + 1}.</b> ${p ? p.icon + " " + esc(p.name) : esc(pid)}
+      <button class="btn" ${i === 0 ? "disabled" : ""} onclick="move(${i},-1)">↑</button>
+      <button class="btn" ${i === OV.priority.length - 1 ? "disabled" : ""} onclick="move(${i},1)">↓</button></li>`;
+  }).join("");
+}
+async function addKey() {
+  const name = $("#newKeyName").value.trim() || "Nouveau service";
+  await api("/admin/keys", { method: "POST", body: JSON.stringify({ name }) });
+  $("#newKeyName").value = ""; toast("Clé créée"); loadApi();
+}
+async function delKey(id) {
+  if (!confirm("Supprimer cette clé ? Le service qui l'utilise n'aura plus accès.")) return;
+  await api(`/admin/keys/${id}`, { method: "DELETE" }); loadApi();
+}
+async function move(i, d) {
+  const p = OV.priority.slice(); [p[i], p[i + d]] = [p[i + d], p[i]];
+  await api("/admin/priority", { method: "POST", body: JSON.stringify({ priority: p }) });
+  await loadOverview(); loadApi();
+}
+
+(async () => {
+  const keys = await api("/admin/keys"); window._firstKey = keys[0]?.key;
+  await loadOverview();
+  setInterval(() => { if (!document.hidden && !$("#tab-connexions").classList.contains("hidden") && !document.activeElement.matches("input,textarea")) loadOverview(); }, 30000);
+})();
+</script>
+</body>
+</html>
