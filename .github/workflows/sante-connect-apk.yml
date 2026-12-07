@@ -29,6 +29,11 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: Renommer
         run: cp app/build/outputs/apk/debug/app-debug.apk SanteConnectVersSheet.apk
+      - name: Vérifier le manifeste
+        run: |
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2
+          $AAPT dump badging SanteConnectVersSheet.apk | head -5
+          $AAPT dump xmltree --file AndroidManifest.xml SanteConnectVersSheet.apk | grep -iE "health|VIEW_PERMISSION|activity" 
       - uses: actions/upload-artifact@v4
         with:
           name: SanteConnectVersSheet
