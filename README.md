@@ -2,6 +2,8 @@
 
 OmniAPI récupère tes données de santé et de nutrition (Withings, MyFitnessPal, Samsung Health…) et les rassemble dans **une seule API** que tes autres services peuvent venir lire.
 
+**OmniAPI n'utilise que des API officielles** : l'API publique Withings et l'API Health Connect d'Android. Aucun site n'est lu « à la main ».
+
 - **Chaque source est un plugin** : un dossier dans `plugins/`.
 - **Un tableau de bord** dans ton navigateur gère les connexions, les récupérations, les données et les clés d'accès.
 - **Tout reste sur ton PC.** La base de données est dans `data/`, et rien n'est envoyé ailleurs.
@@ -43,7 +45,7 @@ Ce plugin passe par l'API officielle et gratuite de Withings.
 
 ### 📱 Health Connect (Samsung Health, MyFitnessPal, Google Fit… sur Android)
 
-C'est la voie **la plus fiable pour MyFitnessPal**, parce que l'appli envoie déjà tes calories et tes macros dans Health Connect.
+C'est la voie **officielle pour MyFitnessPal**, qui n'a pas d'API publique : l'appli envoie elle-même tes calories et tes macros dans Health Connect.
 
 1. Dans **MyFitnessPal** et **Samsung Health**, active la synchronisation avec **Health Connect**.
 2. Installe **Health Connect Webhook (HC Webhook)** depuis le Play Store, puis autorise la lecture de : Nutrition, Poids, Pas, Sommeil, Hydratation.
@@ -52,17 +54,6 @@ C'est la voie **la plus fiable pour MyFitnessPal**, parce que l'appli envoie dé
 5. Lance une synchronisation manuelle : la carte doit afficher « Dernière réception ».
 
 > Le téléphone doit être sur le même Wi-Fi que le PC. Pour envoyer depuis la 4G, voir la partie 4.
-
-### 🥗 MyFitnessPal (lecture directe, non officielle)
-
-MyFitnessPal n'a pas d'API publique. Ce plugin lit ton journal alimentaire avec ta session de connexion, comme le ferait ton navigateur.
-
-1. Connecte-toi sur **myfitnesspal.com** dans Chrome ou Edge.
-2. Appuie sur **F12**, puis va dans l'onglet **Application** → **Cookies** → `https://www.myfitnesspal.com`.
-3. Copie la valeur de **`__Secure-next-auth.session-token`** et colle-la dans la carte MyFitnessPal.
-4. Pour récupérer les fibres, ajoute la colonne « Fibres » dans les réglages du journal MyFitnessPal.
-
-> La session dure environ 30 jours. Si MyFitnessPal bloque la lecture automatique, le plugin l'indique clairement : passe alors par Health Connect. OmniAPI ne contourne pas les protections du site.
 
 ---
 
@@ -84,7 +75,7 @@ L'onglet **Accès API** contient tes clés et des adresses prêtes à copier. La
 
 **Mesures disponibles** : `weight_kg`, `fat_ratio_pct`, `fat_mass_kg`, `fat_free_mass_kg`, `muscle_mass_kg`, `hydration_kg`, `bone_mass_kg`, `calories_kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g`, `sugar_g`, `sodium_mg`, `water_l`, `steps`, `sleep_h`, `active_kcal`, `resting_hr_bpm`.
 
-**Priorité des sources** : si deux sources donnent la même mesure le même jour, c'est celle qui est en haut de la liste qui gagne (réglable dans Accès API). Par défaut, l'ordre est Withings, puis MyFitnessPal, puis Health Connect.
+**Priorité des sources** : si deux sources donnent la même mesure le même jour, c'est celle qui est en haut de la liste qui gagne (réglable dans Accès API). Par défaut, l'ordre est Withings, puis Health Connect.
 
 ---
 
@@ -113,8 +104,10 @@ Exemple dans Google Sheets :
 2. Dans `plugin.py`, change `id`, `name`, `fields` (ce que l'utilisateur doit saisir) et la fonction `fetch()`, qui renvoie des `Record(mesure, "AAAA-MM-JJ", valeur)`.
 3. Dans le tableau de bord, clique sur **Recharger les plugins**.
 
+Règle du projet : un plugin n'utilise **que l'API officielle** du service.
+
 Un plugin peut :
-- **aller chercher** les données (`mode = "pull"`, avec la fonction `fetch`) : c'est le cas de Withings et de MyFitnessPal ;
+- **aller chercher** les données (`mode = "pull"`, avec la fonction `fetch`) : c'est le cas de Withings ;
 - **recevoir** des données envoyées par une source (`mode = "push"`, avec la fonction `ingest`) : c'est le cas de Health Connect.
 
 Il peut aussi utiliser une connexion OAuth (`uses_oauth = True`, avec `oauth_start` et `oauth_callback`), comme le fait Withings.
@@ -132,7 +125,6 @@ OmniAPI/
 │  └─ dashboard/index.html
 ├─ plugins/                     ← un dossier = une source
 │  ├─ withings/plugin.py
-│  ├─ myfitnesspal/plugin.py
 │  ├─ health_connect/plugin.py
 │  └─ _modele/plugin.py         ← point de départ pour un nouveau plugin
 └─ data/                        ← ta base de données et le journal (créés au lancement)

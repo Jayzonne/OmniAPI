@@ -4,6 +4,8 @@
 2. Change id, name et la logique de fetch()
 3. Dans le tableau de bord, clique sur « Recharger les plugins » : il apparaît.
 
+Règle : n'utilise que l'API officielle du service (pas de lecture de site web).
+
 Les mesures disponibles sont dans omniapi/core/plugin_base.py (METRICS)."""
 
 from datetime import timedelta

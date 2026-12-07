@@ -107,7 +107,7 @@ def scheduler_loop(stop_event):
 # ---------- fusion des sources ----------
 
 def priority():
-    order = db.get_setting("priority") or ["withings", "myfitnesspal", "health_connect"]
+    order = db.get_setting("priority") or ["withings", "health_connect"]
     known = [p for p in order if p in PLUGINS]
     return known + [p for p in PLUGINS if p not in known]
 
