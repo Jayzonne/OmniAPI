@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "sante-connect-android/**"
+      - "!sante-connect-android/**.md"
       - ".github/workflows/sante-connect-apk.yml"
   workflow_dispatch:
 
